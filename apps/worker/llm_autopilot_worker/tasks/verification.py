@@ -365,6 +365,25 @@ def verify_response(
     )
     log.info("verification_started")
 
+    if get_settings().verification_batch_enabled:
+        # Workstream C: judge/escalation calls via Batch APIs (50% off).
+        from llm_autopilot_worker.tasks.batch import start_batched_verification
+
+        status = asyncio.run(
+            start_batched_verification(
+                request_id=request_id,
+                prompt=prompt,
+                original_response=original_response,
+                model_id=model_id,
+                provider=provider,
+                complexity_tier=complexity_tier,
+                classifier_confidence=classifier_confidence,
+                cache_key=cache_key,
+            )
+        )
+        celery_tasks_total.labels(task_name="verify_response", status="success").inc()
+        return {"request_id": request_id, "batch_status": status}
+
     try:
         result = asyncio.run(
             _verify_response_async(

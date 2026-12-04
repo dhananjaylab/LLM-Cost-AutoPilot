@@ -99,6 +99,25 @@ escalations_total = Counter(
     ["original_model", "escalated_model", "reason"],
 )
 
+# ── Batch API (Workstream C) ──────────────────────────────────────────────────
+
+batch_items_total = Counter(
+    f"{_ns}_batch_items_total",
+    "Batch API items by lifecycle outcome",
+    ["provider", "outcome"],  # submitted | succeeded | failed | fallback_sync
+)
+batch_jobs_total = Counter(
+    f"{_ns}_batch_jobs_total",
+    "Batched verification jobs by terminal outcome",
+    ["outcome"],  # done | error
+)
+batch_savings_usd_total = Counter(
+    f"{_ns}_batch_savings_usd_total",
+    "USD saved by the 50% Batch API discount vs inline calls",
+    ["provider"],
+)
+batch_queue_depth = Gauge(f"{_ns}_batch_queue_depth", "Items waiting to be submitted", ["queue"])
+
 # ── Circuit breakers ──────────────────────────────────────────────────────────
 
 circuit_breaker_state = Gauge(
