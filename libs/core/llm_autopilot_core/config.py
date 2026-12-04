@@ -100,6 +100,15 @@ class Settings(BaseSettings):
     # Max latency (ms) to wait for escalation rerun
     escalation_max_latency_ms: int = Field(default=5000, ge=1000)
 
+    # ── Phase 6 / Workstream C: Batch API for async verification ───────────────
+    # Opt-in. When on, judge + escalation calls go through provider Batch APIs
+    # (50% off, completes within 24h) instead of inline calls.
+    verification_batch_enabled: bool = False
+    batch_flush_max_wait_seconds: int = Field(default=300, ge=0)
+    batch_max_items: int = Field(default=1000, ge=1, le=10_000)
+    batch_job_ttl_seconds: int = Field(default=172_800, ge=3_600)
+    batch_max_age_hours: int = Field(default=26, ge=1, le=48)
+
     # ── Phase 2: complexity classifier ────────────────────────────────────────
     # Where the trained sklearn pipeline artifact lives. train_classifier.py
     # writes here; ComplexityClassifier lazily loads from here.

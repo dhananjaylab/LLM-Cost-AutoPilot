@@ -42,6 +42,7 @@ celery_app = Celery(
     include=[
         "llm_autopilot_worker.tasks.verification",
         "llm_autopilot_worker.tasks.retraining",
+        "llm_autopilot_worker.tasks.batch",
     ],
 )
 
@@ -72,6 +73,7 @@ celery_app.conf.update(
     task_routes={
         "llm_autopilot_worker.tasks.verification.*": {"queue": "verification"},
         "llm_autopilot_worker.tasks.retraining.*": {"queue": "retraining"},
+        "llm_autopilot_worker.tasks.batch.*": {"queue": "verification"},
     },
     task_default_queue="verification",
     task_queues=[
@@ -80,6 +82,16 @@ celery_app.conf.update(
     ],
     # Beat schedule
     beat_schedule={
+        "flush-batches": {
+            "task": "llm_autopilot_worker.tasks.batch.flush_batches",
+            "schedule": 60.0,
+            "options": {"queue": "verification"},
+        },
+        "poll-batches": {
+            "task": "llm_autopilot_worker.tasks.batch.poll_batches",
+            "schedule": 60.0,
+            "options": {"queue": "verification"},
+        },
         "retrain-classifier-weekly": {
             "task": "llm_autopilot_worker.tasks.retraining.retrain_classifier",
             "schedule": crontab(hour=0, minute=0, day_of_week=1),  # Monday midnight UTC

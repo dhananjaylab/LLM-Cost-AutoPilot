@@ -74,6 +74,8 @@ services:
   # ── Redis Stack (RediSearch for vector index) ────────────────────────────────
   redis:
     image: redis:8.0-alpine
+    # AOF: batch job state (prompts/results in flight) must survive restarts
+    command: ["redis-server", "--appendonly", "yes"]
     ports:
       - "6379:6379"   # Redis
       # - "8001:8001"   # RedisInsight UI
@@ -182,6 +184,7 @@ services:
       - "--storage.tsdb.path=/prometheus"
       - "--storage.tsdb.retention.time=30d"
       - "--web.enable-lifecycle"
+      - "--web.enable-remote-write-receiver"
     ports:
       - "9090:9090"
     restart: unless-stopped

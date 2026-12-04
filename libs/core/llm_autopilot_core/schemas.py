@@ -9,7 +9,7 @@ Design rules:
 
 from __future__ import annotations
 
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from enum import StrEnum
 from typing import Any
 from uuid import UUID, uuid4
@@ -65,6 +65,16 @@ class ModelConfig(BaseModel):
     display_name: str
     cost_per_input_token: float = Field(ge=0.0, description="USD per token")
     cost_per_output_token: float = Field(ge=0.0, description="USD per token")
+    cache_input_cost_per_token: float | None = Field(
+        default=None, ge=0.0, description="USD per cached input token (cache read)"
+    )
+    cache_write_cost_per_token: float | None = Field(
+        default=None, ge=0.0, description="USD per cache-write token (Anthropic 5m: 1.25x input)"
+    )
+    prompt_cache_min_tokens: int = Field(default=1024, ge=0)
+    supports_prompt_caching: bool = False
+    supports_batch_api: bool = False
+    pricing_verified_at: date | None = None
     avg_latency_ms: float = Field(ge=0.0)
     quality_tier: QualityTier
     context_window: int = Field(ge=1)
@@ -85,6 +95,8 @@ class ModelConfig(BaseModel):
 class Message(BaseModel):
     role: str = Field(..., pattern="^(system|user|assistant)$")
     content: str = Field(..., min_length=1)
+    # Breakpoint hint: "everything up to and including this message is a stable prefix".
+    cache: bool = False
 
 
 class CompletionRequest(BaseModel):
@@ -115,6 +127,9 @@ class ProviderResponse(BaseModel):
     content: str
     input_tokens: int = Field(ge=0)
     output_tokens: int = Field(ge=0)
+    # input_tokens is the TOTAL prompt; these are the cached subsets of it.
+    cached_input_tokens: int = Field(default=0, ge=0)
+    cache_write_tokens: int = Field(default=0, ge=0)
     latency_ms: float = Field(ge=0.0)
     cost_usd: float = Field(default=0.0, ge=0.0)
     model_id: str
@@ -242,6 +257,10 @@ class ModelInfo(BaseModel):
     quality_tier: QualityTier
     cost_per_input_token: float
     cost_per_output_token: float
+    cache_input_cost_per_token: float | None
+    supports_prompt_caching: bool
+    supports_batch_api: bool
+    pricing_verified_at: date | None
     cost_per_1k_tokens: float
     avg_latency_ms: float
     context_window: int
