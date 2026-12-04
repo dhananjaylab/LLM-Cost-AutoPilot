@@ -175,6 +175,7 @@ MODEL_REGISTRY: dict[str, ModelConfig] = {
 
 # Ollama entries remain disabled (see git history for the commented block).
 
+BATCH_DISCOUNT = 0.5  # Batch APIs bill 50% of standard rates
 BASELINE_MODEL_KEY = "openai/gpt-4o"
 
 
@@ -216,12 +217,14 @@ def compute_cost(
     output_tokens: int,
     cached_input_tokens: int = 0,
     cache_write_tokens: int = 0,
+    batch: bool = False,
 ) -> float:
     """
     USD cost for one response.
 
     `input_tokens` is the TOTAL prompt size (plain + cache reads + cache writes);
     adapters normalise this (Anthropic reports the three buckets separately).
+    `batch=True` applies the 50% Batch API discount (Anthropic/OpenAI/Google).
     Cache reads bill at the cache-read rate; cache writes at the write rate
     (Anthropic only; others fall back to the plain input rate).
     """
@@ -238,12 +241,13 @@ def compute_cost(
         if model.cache_write_cost_per_token is not None
         else model.cost_per_input_token
     )
-    return (
+    total = (
         model.cost_per_input_token * plain
         + read_rate * cached
         + write_rate * written
         + model.cost_per_output_token * output_tokens
     )
+    return total * BATCH_DISCOUNT if batch else total
 
 
 def stale_pricing_keys(max_age_days: int = 90, today: date | None = None) -> list[str]:
