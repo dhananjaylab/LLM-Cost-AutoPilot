@@ -33,6 +33,7 @@ from contextlib import asynccontextmanager, suppress
 import structlog
 from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from llm_autopilot_core.config import get_settings
 from llm_autopilot_core.database import check_connection, dispose_engine
 from llm_autopilot_core.logging import configure_logging
@@ -41,7 +42,8 @@ from llm_autopilot_core.registry import load_yaml_overrides
 from llm_autopilot_core.routing import refresh_routing_config_from_db
 from prometheus_client import REGISTRY, generate_latest
 
-from llm_autopilot_api.routers import admin, completions, health, models, stats
+from llm_autopilot_api.auth import GatewayAuthError
+from llm_autopilot_api.routers import admin, completions, health, models, openai_compat, stats
 
 # Configure logging immediately on import so module-level loggers use the configured factory
 configure_logging()
@@ -181,6 +183,20 @@ def create_app() -> FastAPI:
         lifespan=lifespan,
     )
 
+    @app.exception_handler(GatewayAuthError)
+    async def gateway_auth_error_handler(request: Request, exc: GatewayAuthError) -> JSONResponse:
+        return JSONResponse(
+            status_code=401,
+            content={
+                "error": {
+                    "message": "Missing or invalid API key",
+                    "type": "invalid_request_error",
+                    "param": None,
+                    "code": "invalid_api_key",
+                }
+            },
+        )
+
     # CORS — tighten in production via environment variable
     app.add_middleware(
         CORSMiddleware,
@@ -228,6 +244,7 @@ def create_app() -> FastAPI:
     # ── Routers ───────────────────────────────────────────────────────────────
     app.include_router(health.router, prefix="/v1")
     app.include_router(completions.router, prefix="/v1")
+    app.include_router(openai_compat.router, prefix="/v1")
     app.include_router(models.router, prefix="/v1")
     app.include_router(stats.router, prefix="/v1")
     app.include_router(admin.router, prefix="/v1")

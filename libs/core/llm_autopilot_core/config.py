@@ -63,6 +63,10 @@ class Settings(BaseSettings):
     google_api_key: SecretStr | None = None
     groq_api_key: SecretStr | None = None
 
+    # Optional shared-secret gate for OpenAI-compatible endpoints.
+    # Supply comma-separated values through GATEWAY_API_KEYS.
+    gateway_api_keys: SecretStr | None = None
+
     # ── Ollama (local) ────────────────────────────────────────────────────────
     ollama_base_url: str = "http://localhost:11434"
     ollama_timeout: int = 120  # local models can be slow
