@@ -5,7 +5,10 @@ tier, and live circuit-breaker availability. Read-only, no auth.
 
 from __future__ import annotations
 
+from typing import Any
+
 from fastapi import APIRouter
+from llm_autopilot_core.openai_compat import model_list
 from llm_autopilot_core.providers.dispatcher import is_provider_available
 from llm_autopilot_core.registry import MODEL_REGISTRY
 from llm_autopilot_core.schemas import ModelInfo, ModelListResponse
@@ -15,10 +18,10 @@ router = APIRouter(tags=["models"])
 
 @router.get(
     "/models",
-    response_model=ModelListResponse,
+    response_model=None,
     summary="List every model in the registry, with pricing and live availability",
 )
-async def list_models() -> ModelListResponse:
+async def list_models() -> dict[str, Any]:
     models = [
         ModelInfo(
             registry_key=key,
@@ -41,4 +44,6 @@ async def list_models() -> ModelListResponse:
         )
         for key, model in MODEL_REGISTRY.items()
     ]
-    return ModelListResponse(models=models)
+    response = ModelListResponse(models=models).model_dump(mode="json")
+    response.update(model_list())
+    return response
