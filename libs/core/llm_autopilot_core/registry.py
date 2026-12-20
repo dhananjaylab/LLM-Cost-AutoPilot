@@ -61,9 +61,12 @@ MODEL_REGISTRY: dict[str, ModelConfig] = {
         display_name="Claude Sonnet 5.5",
         cost_per_input_token=0.000_002,  # $2.00 / 1M
         cost_per_output_token=0.000_010,  # $10.00 / 1M
-        cache_input_cost_per_token=0.000_000_20,  # cache read $0.20 / 1M
+        cache_input_cost_per_token=0.000_000_10,  # cache read $0.10 / 1M (half of Sonnet 5's $0.20)
         cache_write_cost_per_token=0.000_002_5,  # 5-minute cache write $2.50 / 1M
-        prompt_cache_min_tokens=512,
+        prompt_cache_min_tokens=512,  # UNVERIFIED against Anthropic's own docs
+        supports_sampling_params=False,  # temperature/top_p/top_k -> HTTP 400
+        thinking_mode="between_tools",  # lowest thinking; default would bill hidden thinking tokens
+        effort="medium",
         supports_prompt_caching=True,
         supports_batch_api=True,  # Batch API = 50% off
         pricing_verified_at=_VERIFIED,

@@ -78,6 +78,21 @@ def _build_request_parts(
     return system, conversation
 
 
+def model_request_params(model_config: ModelConfig, temperature: float) -> dict[str, Any]:
+    """
+    Per-model body fields, sent via `extra_body` because SDK >= 1.0 removed the
+    `temperature` kwarg and older SDKs don't know `thinking`/`output_config`.
+    """
+    params: dict[str, Any] = {}
+    if model_config.supports_sampling_params and get_settings().anthropic_send_sampling_params:
+        params["temperature"] = temperature
+    if model_config.thinking_mode:
+        params["thinking"] = {"type": model_config.thinking_mode}
+    if model_config.effort:
+        params["output_config"] = {"effort": model_config.effort}
+    return params
+
+
 class AnthropicAdapter(BaseProviderAdapter):
     def __init__(self) -> None:
         self._client: AsyncAnthropic | None = None
@@ -114,7 +129,7 @@ class AnthropicAdapter(BaseProviderAdapter):
                 messages=cast(list[MessageParam], conversation),
                 system=system,
                 max_tokens=max_tokens,
-                temperature=temperature,
+                extra_body=model_request_params(model_config, temperature),
             )
         except _RETRYABLE as exc:
             raise ProviderError(

@@ -38,7 +38,7 @@ class TestMarkBreakpoints:
 class TestCostWithCacheBuckets:
     def test_write_and_read_rates(self) -> None:
         cost = compute_cost(SONNET, 10_000, 0, cached_input_tokens=6_000, cache_write_tokens=2_000)
-        assert cost == pytest.approx(2_000 * 2e-6 + 6_000 * 2e-7 + 2_000 * 2.5e-6)
+        assert cost == pytest.approx(2_000 * 2e-6 + 6_000 * 1e-7 + 2_000 * 2.5e-6)
 
     def test_registry_invariants(self) -> None:
         for key, m in MODEL_REGISTRY.items():
