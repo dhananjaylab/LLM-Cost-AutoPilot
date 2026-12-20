@@ -6,7 +6,7 @@
 # Build context: repo root
 
 ARG PYTHON_VERSION=3.11
-ARG UV_VERSION=0.5.15
+ARG UV_VERSION=0.14.0
 
 # ── Stage 0: uv downloader ────────────────────────────────────────────────────
 FROM ghcr.io/astral-sh/uv:${UV_VERSION} AS uv
