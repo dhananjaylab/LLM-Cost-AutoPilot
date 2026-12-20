@@ -113,6 +113,9 @@ class Settings(BaseSettings):
     batch_job_ttl_seconds: int = Field(default=172_800, ge=3_600)
     batch_max_age_hours: int = Field(default=26, ge=1, le=48)
 
+    # Set false if your Anthropic API version rejects sampling params on ALL models.
+    anthropic_send_sampling_params: bool = True
+
     # ── Phase 2: complexity classifier ────────────────────────────────────────
     # Where the trained sklearn pipeline artifact lives. train_classifier.py
     # writes here; ComplexityClassifier lazily loads from here.

@@ -72,6 +72,12 @@ class ModelConfig(BaseModel):
         default=None, ge=0.0, description="USD per cache-write token (Anthropic 5m: 1.25x input)"
     )
     prompt_cache_min_tokens: int = Field(default=1024, ge=0)
+    # Anthropic Sonnet 5.x rejects temperature/top_p/top_k with HTTP 400.
+    supports_sampling_params: bool = True
+    # Sonnet 5.5 thinks by default (billed as output, eats max_tokens);
+    # "between_tools" is its lowest setting. None = send nothing.
+    thinking_mode: str | None = None
+    effort: str | None = None  # output_config.effort: low | medium | high
     supports_prompt_caching: bool = False
     supports_batch_api: bool = False
     pricing_verified_at: date | None = None

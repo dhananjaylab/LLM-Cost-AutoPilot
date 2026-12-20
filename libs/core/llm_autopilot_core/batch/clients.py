@@ -16,7 +16,10 @@ import openai
 
 from llm_autopilot_core.batch.types import BatchRequest, CallResult
 from llm_autopilot_core.config import get_settings
-from llm_autopilot_core.providers.anthropic_adapter import _build_request_parts
+from llm_autopilot_core.providers.anthropic_adapter import (
+    _build_request_parts,
+    model_request_params,
+)
 from llm_autopilot_core.providers.base import ProviderError
 from llm_autopilot_core.providers.caching import mark_cache_breakpoints
 from llm_autopilot_core.schemas import ModelConfig, Provider
@@ -57,8 +60,8 @@ class AnthropicBatchClient:
             params: dict[str, Any] = {
                 "model": r.model_config.model_id,
                 "max_tokens": r.max_tokens,
-                "temperature": r.temperature,
                 "messages": conversation,
+                **model_request_params(r.model_config, r.temperature),
             }
             if system is not anthropic.omit:
                 params["system"] = system
