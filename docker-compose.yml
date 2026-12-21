@@ -73,7 +73,7 @@ services:
 
   # ── Redis Stack (RediSearch for vector index) ────────────────────────────────
   redis:
-    image: redis:8.0-alpine
+    image: redis:8.12-alpine
     # AOF: batch job state (prompts/results in flight) must survive restarts
     command: ["redis-server", "--appendonly", "yes"]
     ports:
