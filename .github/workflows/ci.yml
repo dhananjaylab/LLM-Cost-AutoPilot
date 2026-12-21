@@ -168,7 +168,7 @@ jobs:
 
       - name: Build API image metadata
         id: api-meta
-        uses: docker/metadata-action@v5
+        uses: docker/metadata-action@v6
         with:
           images: ghcr.io/${{ github.repository }}/llm-autopilot-api
           tags: |
@@ -191,7 +191,7 @@ jobs:
 
       - name: Build Worker image metadata
         id: worker-meta
-        uses: docker/metadata-action@v5
+        uses: docker/metadata-action@v6
         with:
           images: ghcr.io/${{ github.repository }}/llm-autopilot-worker
           tags: |
